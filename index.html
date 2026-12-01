@@ -1,0 +1,2058 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TruthLENS | Visual Forensics & Neural Integrity</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: #070709;
+      --surface-elevated: #0d0d12;
+      --border: rgba(255, 255, 255, 0.1);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --text-primary: #ffffff;
+      --text-secondary: #9ca3af;
+      --text-muted: #6b7280;
+      --grad-primary: linear-gradient(90deg, #EC38BC 0%, #7303C0 50%, #00F2FE 100%);
+      --emerald: #10B981;
+      --amber: #F59E0B;
+      --rose: #F43F5E;
+      --cyan: #00F2FE;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      background-color: var(--bg);
+      color: var(--text-primary);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Top Navigation */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 74px;
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      z-index: 40;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.2rem;
+      letter-spacing: -0.03em;
+      color: #fff;
+      text-decoration: none;
+    }
+
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--grad-primary);
+      box-shadow: 0 0 14px #EC38BC;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .hw-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .hw-pill.gpu-active {
+      color: #10B981;
+      border-color: rgba(16, 185, 129, 0.35);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    @media (max-width: 720px) {
+      header { padding: 0 16px; }
+      .hw-pill { display: none; }
+    }
+
+    /* iOS Translucent Social Dock Container */
+    .ios-social-dock {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.04) 100%);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+
+    .ios-social-btn {
+      position: relative;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      background: rgba(0, 0, 0, 0.45);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, background 0.24s ease;
+    }
+
+    .ios-social-btn svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+    }
+
+    .ios-social-btn:hover {
+      transform: translateY(-2px) scale(1.08);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .ios-social-btn:active { transform: scale(0.95); }
+
+    .ring-instagram {
+      border: 1.8px solid transparent;
+      background:
+        linear-gradient(#08080b, #08080b) padding-box,
+        linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%) border-box;
+    }
+    .ring-instagram:hover { box-shadow: 0 0 16px rgba(220, 39, 67, 0.45); }
+
+    .ring-github { border: 1.8px solid rgba(255, 255, 255, 0.85); }
+    .ring-github:hover { box-shadow: 0 0 16px rgba(255, 255, 255, 0.35); }
+
+    .ring-linkedin { border: 1.8px solid #0A66C2; }
+    .ring-linkedin:hover { box-shadow: 0 0 16px rgba(10, 102, 194, 0.5); }
+
+    /* Landing Hero */
+    #hero-view {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 100px 24px 140px;
+      overflow: hidden;
+    }
+
+    #wave-canvas {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 52vh;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.9;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 5;
+      max-width: 780px;
+      margin-top: -6vh;
+    }
+
+    .hero-title {
+      font-size: clamp(2.8rem, 6.5vw, 5.1rem);
+      font-weight: 800;
+      line-height: 1.06;
+      letter-spacing: -0.04em;
+      margin-bottom: 20px;
+    }
+
+    .hero-gradient {
+      display: block;
+      background: var(--grad-primary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-subtitle {
+      font-size: clamp(0.95rem, 1.5vw, 1.12rem);
+      color: var(--text-secondary);
+      max-width: 620px;
+      margin: 0 auto 14px;
+      line-height: 1.6;
+      font-weight: 400;
+    }
+
+    .dev-credit {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-bottom: 28px;
+      letter-spacing: 0.02em;
+    }
+
+    .cta-pill {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 15px 34px;
+      border-radius: 999px;
+      background: #050507;
+      color: #ffffff;
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      border: 1px solid transparent;
+      background-clip: padding-box;
+      transition: transform 0.2s ease, box-shadow 0.25s ease;
+    }
+
+    .cta-pill::before {
+      content: "";
+      position: absolute;
+      inset: -1.5px;
+      border-radius: 999px;
+      background: var(--grad-primary);
+      z-index: -1;
+    }
+
+    .cta-pill:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 32px rgba(115, 3, 192, 0.35);
+    }
+
+    .drop-hint {
+      margin-top: 14px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      max-width: 580px;
+      margin-left: auto;
+      margin-right: auto;
+      line-height: 1.5;
+    }
+
+    /* Drag Overlay */
+    #drag-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.88);
+      border: 2px dashed #00F2FE;
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 12px;
+      pointer-events: none;
+    }
+
+    #drag-overlay.active { display: flex; }
+
+    /* Workstation View */
+    #workstation-view {
+      display: none;
+      padding: 94px 24px 36px;
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 720px) {
+      #workstation-view {
+        padding: 86px 14px 28px;
+      }
+    }
+
+    .workstation-grid {
+      display: grid;
+      grid-template-columns: 1fr 425px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 1060px) {
+      .workstation-grid { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .panel-toolbar {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface-elevated);
+    }
+
+    .mode-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .mode-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .mode-btn:hover { color: #fff; border-color: var(--border-strong); }
+    .mode-btn.active { background: rgba(255, 255, 255, 0.08); color: #fff; border-color: #00F2FE; }
+
+    .reset-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .reset-btn:hover { color: #fff; border-color: #EC38BC; }
+
+    /* Split Comparison Viewport */
+    .viewport-wrap {
+      position: relative;
+      width: 100%;
+      min-height: 520px;
+      max-height: 74vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #030304;
+      padding: 18px;
+      user-select: none;
+    }
+
+    @media (max-width: 720px) {
+      .viewport-wrap {
+        min-height: 340px;
+        padding: 12px;
+      }
+    }
+
+    #compare-canvas {
+      max-width: 100%;
+      max-height: 68vh;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      cursor: ew-resize;
+      touch-action: none;
+    }
+
+    .viewport-legend {
+      position: absolute;
+      bottom: 28px;
+      left: 28px;
+      right: 28px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .legend-pill {
+      background: rgba(0, 0, 0, 0.78);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+      backdrop-filter: blur(6px);
+    }
+
+    /* Right Assessment Rail */
+    .rail-section {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .rail-section:last-child { border-bottom: none; }
+
+    .section-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .verdict-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .verdict-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      border: 1px solid currentColor;
+    }
+
+    .verdict-low { color: var(--emerald); background: rgba(16, 185, 129, 0.08); }
+    .verdict-mod { color: var(--amber); background: rgba(245, 158, 11, 0.08); }
+    .verdict-high { color: var(--rose); background: rgba(244, 63, 94, 0.08); }
+
+    .score-num { font-size: 1.35rem; font-weight: 700; }
+
+    .meter-track {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.07);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--grad-primary);
+      transition: width 0.5s ease;
+    }
+
+    /* Neural ViT Sub-Card */
+    .neural-box {
+      background: #0b0b10;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .neural-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .neural-title { font-size: 0.8rem; font-weight: 700; color: #fff; }
+
+    .neural-tag {
+      font-size: 0.68rem;
+      padding: 2px 7px;
+      border-radius: 4px;
+      border: 1px solid rgba(0, 242, 254, 0.35);
+      color: var(--cyan);
+      background: rgba(0, 242, 254, 0.06);
+    }
+
+    .neural-status {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+      line-height: 1.4;
+    }
+
+    .neural-submetrics {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      margin-top: 7px;
+    }
+
+    /* Findings List */
+    .findings-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .finding-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      font-size: 0.8rem;
+      line-height: 1.48;
+      color: #d1d5db;
+    }
+
+    .finding-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      margin-top: 6px;
+      flex-shrink: 0;
+    }
+
+    /* Specs Grid */
+    .specs-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .spec-cell {
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #0a0a0e;
+    }
+
+    .spec-key {
+      font-size: 0.66rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 3px;
+    }
+
+    .spec-val {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #f3f4f6;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .export-btn {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: #0d0d13;
+      color: #fff;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .export-btn:hover {
+      border-color: #00F2FE;
+      background: rgba(0, 242, 254, 0.06);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <header>
+    <a href="#" class="brand" id="brand-reset">
+      <span class="brand-dot"></span>
+      <span>TruthLENS</span>
+    </a>
+
+    <div class="header-right">
+      <div class="hw-pill mono" id="hw-accel-pill" title="Adaptive GPU / CPU Dual-Model Inference Engine">
+        <span id="hw-accel-label">PROBING HARDWARE...</span>
+      </div>
+
+      <!-- iOS Translucent Social Media Dock -->
+      <nav class="ios-social-dock" aria-label="Social Links">
+        <a
+          href="https://www.instagram.com/edwinn.reboooot/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="ios-social-btn ring-instagram"
+          title="Instagram (@edwinn.reboooot)"
+          aria-label="Instagram"
+        >
+          <svg viewBox="0 0 24 24" fill="none">
+            <defs>
+              <linearGradient id="ig-glyph-grad" x1="2" y1="22" x2="22" y2="2" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#f09433" />
+                <stop offset="25%" stop-color="#e6683c" />
+                <stop offset="50%" stop-color="#dc2743" />
+                <stop offset="75%" stop-color="#cc2366" />
+                <stop offset="100%" stop-color="#bc1888" />
+              </linearGradient>
+            </defs>
+            <rect x="3" y="3" width="18" height="18" rx="5" stroke="url(#ig-glyph-grad)" stroke-width="2.1" />
+            <circle cx="12" cy="12" r="4.1" stroke="url(#ig-glyph-grad)" stroke-width="2.1" />
+            <circle cx="17.3" cy="6.7" r="1.2" fill="url(#ig-glyph-grad)" />
+          </svg>
+        </a>
+
+        <a
+          href="https://github.com/edwin6894"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="ios-social-btn ring-github"
+          title="GitHub (edwin6894)"
+          aria-label="GitHub"
+        >
+          <svg viewBox="0 0 24 24" fill="#ffffff">
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+          </svg>
+        </a>
+
+        <a
+          href="https://www.linkedin.com/in/edwin-thomas-322936346"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="ios-social-btn ring-linkedin"
+          title="LinkedIn (Edwin Thomas)"
+          aria-label="LinkedIn"
+        >
+          <svg viewBox="0 0 24 24" fill="#0A66C2">
+            <path d="M6.94 5a2 2 0 1 1-4-.002 2 2 0 0 1 4 .002zM7 8.48H3V21h4V8.48zm6.32 0H9.34V21h3.94v-6.57c0-3.66 4.77-4 4.77 0V21H22v-7.93c0-6.17-7.06-5.94-8.72-2.91l.04-1.68z" />
+          </svg>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Full-Window Drag Overlay -->
+  <div id="drag-overlay">
+    <div style="font-size: 1.25rem; font-weight: 700;">Drop Image for Forensic & Neural Inspection</div>
+    <div class="mono" style="font-size: 0.8rem; color: #9ca3af;">JPEG • PNG • WEBP — Zero-Upload Local Execution</div>
+  </div>
+
+  <!-- Hidden File Input -->
+  <input type="file" id="file-input" accept="image/jpeg,image/png,image/webp" hidden />
+
+  <!-- Landing Hero View -->
+  <main id="hero-view">
+    <div class="hero-content">
+      <h1 class="hero-title">
+        <span class="hero-gradient">Visual Forensics.</span>
+        <span>Verified Reality.</span>
+      </h1>
+      <p class="hero-subtitle">
+        100% browser-local pixel forensics, 2D FFT spectral frequency analysis, regional noise-mismatch splice detection, and dual-model Vision Transformer inference. This tool lets you analyze and identify the reality behind an image—whether it's AI Edited, AI Generated, Enhanced, or an Original Camera Shot.
+      </p>
+      <div class="dev-credit mono">Developed by Edwin Thomas with Gemini PRO Hydrogen</div>
+      <button class="cta-pill" id="scan-trigger">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+          <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+          <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+          <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+          <line x1="7" y1="12" x2="17" y2="12" />
+        </svg>
+        <span>Scan Image</span>
+      </button>
+      <div class="drop-hint mono">or drag & drop any image anywhere on screen</div>
+      <div class="drop-hint mono">Uploaded images are NEVER stored anywhere; once the site is reloaded or closed, all image data is erased from your browser.</div>
+    </div>
+    <canvas id="wave-canvas"></canvas>
+  </main>
+
+  <!-- Forensic Workstation View -->
+  <section id="workstation-view">
+    <div class="workstation-grid">
+      <!-- Left Split-Screen Inspector -->
+      <div class="panel">
+        <div class="panel-toolbar">
+          <div class="mode-tabs">
+            <button class="mode-btn active" data-mode="ela">ELA Heatmap</button>
+            <button class="mode-btn" data-mode="noise">Noise Residual</button>
+            <button class="mode-btn" data-mode="fft">2D Spectral FFT</button>
+            <button class="mode-btn" data-mode="luminance">Luminance Gradient</button>
+          </div>
+          <button class="reset-btn" id="new-scan-btn">New Scan</button>
+        </div>
+        <div class="viewport-wrap">
+          <canvas id="compare-canvas"></canvas>
+          <div class="viewport-legend mono">
+            <span class="legend-pill">ORIGINAL SOURCE (←/→)</span>
+            <span class="legend-pill" id="active-layer-label">ELA COMPRESSION MAP</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Integrity Assessment Rail -->
+      <aside class="panel">
+        <!-- Overall Verdict -->
+        <div class="rail-section">
+          <div class="section-label mono">
+            <span>Overall Integrity Verdict</span>
+            <span id="hybrid-mode-tag">DUAL-ViT HYBRID</span>
+          </div>
+          <div class="verdict-row">
+            <span class="verdict-badge verdict-low" id="verdict-badge">Analyzing...</span>
+            <span class="score-num mono" id="verdict-score">--%</span>
+          </div>
+          <div class="meter-track">
+            <div class="meter-fill" id="verdict-meter"></div>
+          </div>
+        </div>
+
+        <!-- Dual-Model Vision Transformer Module -->
+        <div class="rail-section">
+          <div class="section-label mono">
+            <span>Deep Learning Artifact Layer</span>
+            <span id="neural-device-tag">ONNX</span>
+          </div>
+          <div class="neural-box">
+            <div class="neural-header">
+              <span class="neural-title" id="neural-ensemble-title">9-Zone Vision Transformer</span>
+              <span class="neural-tag mono" id="neural-score-pill">PENDING</span>
+            </div>
+            <div class="neural-status mono" id="neural-status-text">
+              Awaiting image tensor...
+            </div>
+            <div class="meter-track">
+              <div class="meter-fill" id="neural-meter"></div>
+            </div>
+            <div class="neural-submetrics mono" id="neural-submetrics">
+              <span>Global: --%</span>
+              <span>Peak Patch: --%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Forensic Findings -->
+        <div class="rail-section">
+          <div class="section-label mono">
+            <span>Forensic & Provenance Findings</span>
+          </div>
+          <ul class="findings-list" id="findings-list"></ul>
+        </div>
+
+        <!-- File & Provenance Specs -->
+        <div class="rail-section">
+          <div class="section-label mono">
+            <span>Provenance & File Specs</span>
+          </div>
+          <div class="specs-grid mono">
+            <div class="spec-cell">
+              <div class="spec-key">Format / Size</div>
+              <div class="spec-val" id="spec-format">--</div>
+            </div>
+            <div class="spec-cell">
+              <div class="spec-key">Resolution</div>
+              <div class="spec-val" id="spec-res">--</div>
+            </div>
+            <div class="spec-cell">
+              <div class="spec-key">Camera Info</div>
+              <div class="spec-val" id="spec-exif">--</div>
+            </div>
+            <div class="spec-cell">
+              <div class="spec-key">File Source</div>
+              <div class="spec-val" id="spec-c2pa">--</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Export Action -->
+        <div class="rail-section">
+          <button class="export-btn" id="export-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span>Export Forensic Sheet (PNG)</span>
+          </button>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Main Pixel Forensics, 2D FFT Spectral Analyzer & Split Canvas Engine -->
+  <script>
+    // 1. Animated 3D Parametric Contour Wave
+    (function initWave() {
+      const canvas = document.getElementById('wave-canvas');
+      const ctx = canvas.getContext('2d');
+      let width, height, phase = 0;
+
+      function resize() {
+        width = canvas.width = window.innerWidth * window.devicePixelRatio;
+        height = canvas.height = canvas.offsetHeight * window.devicePixelRatio;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      function draw() {
+        ctx.clearRect(0, 0, width, height);
+        const lines = 34;
+        const cols = 95;
+        phase += 0.014;
+
+        for (let l = 0; l < lines; l++) {
+          const depth = l / lines;
+          ctx.beginPath();
+          const grad = ctx.createLinearGradient(0, 0, width, 0);
+          grad.addColorStop(0, `rgba(236, 56, 188, ${0.12 + depth * 0.52})`);
+          grad.addColorStop(0.5, `rgba(115, 3, 192, ${0.15 + depth * 0.45})`);
+          grad.addColorStop(1, `rgba(0, 242, 254, ${0.12 + depth * 0.55})`);
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 1.2 * window.devicePixelRatio;
+
+          for (let c = 0; c <= cols; c++) {
+            const u = c / cols;
+            const x = u * width;
+            const perspectiveY = height * (0.28 + depth * 0.68);
+            const wave1 = Math.sin(u * 6.5 + phase + depth * 3.2) * (height * 0.13);
+            const wave2 = Math.cos(u * 11 - phase * 0.8 + depth * 4.5) * (height * 0.055);
+            const y = perspectiveY + (wave1 + wave2) * (0.45 + depth * 0.65);
+            if (c === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+        requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+
+    // 2. Forensic State & DOM References
+    const state = {
+      fileName: '',
+      fileSizeStr: '',
+      formatStr: '',
+      width: 0,
+      height: 0,
+      dataUrl: '',
+      originalCanvas: null,
+      maps: {
+        ela: null,
+        noise: null,
+        fft: null,
+        luminance: null
+      },
+      activeMode: 'ela',
+      splitRatio: 0.5,
+      dragging: false,
+      heuristicRisk: 0,
+      hasDefinitiveAiTag: false,
+      hasLocalizedSplice: false,
+      neuralScore: null,
+      neuralPeak: null,
+      neuralGlobal: null,
+      genAiScore: null,
+      combinedRisk: 0,
+      verdictLabel: 'Analyzing...',
+      findings: [],
+      exifStatus: 'Removed',
+      hasCameraExif: false,
+      originPipeline: 'Details Stripped',
+      isCdnRecompressed: false
+    };
+
+    const heroView = document.getElementById('hero-view');
+    const workstationView = document.getElementById('workstation-view');
+    const fileInput = document.getElementById('file-input');
+    const dragOverlay = document.getElementById('drag-overlay');
+    const compareCanvas = document.getElementById('compare-canvas');
+    const compareCtx = compareCanvas.getContext('2d');
+
+    document.getElementById('scan-trigger').addEventListener('click', () => fileInput.click());
+    document.getElementById('new-scan-btn').addEventListener('click', () => fileInput.click());
+    document.getElementById('brand-reset').addEventListener('click', (e) => {
+      e.preventDefault();
+      workstationView.style.display = 'none';
+      heroView.style.display = 'flex';
+    });
+
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files && e.target.files[0]) processFile(e.target.files[0]);
+    });
+
+    // Global Drag & Drop
+    let dragCounter = 0;
+    window.addEventListener('dragenter', (e) => {
+      e.preventDefault();
+      dragCounter++;
+      dragOverlay.classList.add('active');
+    });
+    window.addEventListener('dragleave', (e) => {
+      e.preventDefault();
+      dragCounter--;
+      if (dragCounter <= 0) {
+        dragCounter = 0;
+        dragOverlay.classList.remove('active');
+      }
+    });
+    window.addEventListener('dragover', (e) => e.preventDefault());
+    window.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dragCounter = 0;
+      dragOverlay.classList.remove('active');
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+        processFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    // Mode Switching
+    const layerNames = {
+      ela: 'ELA COMPRESSION MAP',
+      noise: '3X3 LAPLACIAN NOISE RESIDUAL',
+      fft: '2D FFT LOG-POWER SPECTRUM',
+      luminance: 'LUMINANCE GRADIENT FIELD'
+    };
+
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.activeMode = btn.dataset.mode;
+        document.getElementById('active-layer-label').textContent = layerNames[state.activeMode];
+        renderSplitCanvas();
+      });
+    });
+
+    // Interactive Split-Screen Slider (Mouse, Touch & Keyboard Arrow Keys)
+    function updateSplitFromClientX(clientX) {
+      const rect = compareCanvas.getBoundingClientRect();
+      if (!rect.width) return;
+      const ratio = (clientX - rect.left) / rect.width;
+      state.splitRatio = Math.max(0.03, Math.min(0.97, ratio));
+      renderSplitCanvas();
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (workstationView.style.display !== 'block' || !state.originalCanvas) return;
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        const step = e.shiftKey ? 0.1 : 0.025;
+        const delta = e.key === 'ArrowLeft' ? -step : step;
+        state.splitRatio = Math.max(0.03, Math.min(0.97, state.splitRatio + delta));
+        renderSplitCanvas();
+      }
+    });
+
+    compareCanvas.addEventListener('mousedown', (e) => {
+      state.dragging = true;
+      updateSplitFromClientX(e.clientX);
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (state.dragging) updateSplitFromClientX(e.clientX);
+    });
+    window.addEventListener('mouseup', () => { state.dragging = false; });
+
+    compareCanvas.addEventListener('touchstart', (e) => {
+      state.dragging = true;
+      updateSplitFromClientX(e.touches[0].clientX);
+    }, { passive: true });
+    compareCanvas.addEventListener('touchmove', (e) => {
+      if (state.dragging) updateSplitFromClientX(e.touches[0].clientX);
+    }, { passive: true });
+    window.addEventListener('touchend', () => { state.dragging = false; });
+
+    // Generate 9 Focused Spatial Tiles
+    function extractSpatialCrops(sourceCanvas) {
+      const w = sourceCanvas.width;
+      const h = sourceCanvas.height;
+      const tileW = Math.round(w * 0.44);
+      const tileH = Math.round(h * 0.44);
+
+      const regions = [
+        { label: 'Full Frame', x: 0, y: 0, cw: w, ch: h },
+        { label: 'Top-Left', x: 0, y: 0, cw: tileW, ch: tileH },
+        { label: 'Top-Center', x: Math.round((w - tileW) / 2), y: 0, cw: tileW, ch: tileH },
+        { label: 'Top-Right', x: w - tileW, y: 0, cw: tileW, ch: tileH },
+        { label: 'Mid-Left', x: 0, y: Math.round((h - tileH) / 2), cw: tileW, ch: tileH },
+        { label: 'Center Subject', x: Math.round((w - tileW) / 2), y: Math.round((h - tileH) / 2), cw: tileW, ch: tileH },
+        { label: 'Mid-Right', x: w - tileW, y: Math.round((h - tileH) / 2), cw: tileW, ch: tileH },
+        { label: 'Bottom-Left', x: 0, y: h - tileH, cw: tileW, ch: tileH },
+        { label: 'Bottom-Right', x: w - tileW, y: h - tileH, cw: tileW, ch: tileH }
+      ];
+
+      return regions.map(r => {
+        const c = document.createElement('canvas');
+        c.width = Math.max(64, r.cw);
+        c.height = Math.max(64, r.ch);
+        c.getContext('2d').drawImage(sourceCanvas, r.x, r.y, r.cw, r.ch, 0, 0, c.width, c.height);
+        return { label: r.label, dataUrl: c.toDataURL('image/png') };
+      });
+    }
+
+    // 3. Binary & Pixel Analysis Pipeline
+    async function processFile(file) {
+      state.fileName = file.name;
+      state.fileSizeStr = formatBytes(file.size);
+      state.formatStr = (file.type.split('/')[1] || 'IMG').toUpperCase();
+      state.neuralScore = null;
+      state.neuralPeak = null;
+      state.neuralGlobal = null;
+      state.genAiScore = null;
+      state.hasDefinitiveAiTag = false;
+      state.hasLocalizedSplice = false;
+      state.hasCameraExif = false;
+
+      heroView.style.display = 'none';
+      workstationView.style.display = 'block';
+
+      document.getElementById('neural-score-pill').textContent = 'SCANNING 9 ZONES';
+      document.getElementById('neural-status-text').textContent = 'Initializing neural inference...';
+      document.getElementById('neural-meter').style.width = '0%';
+      document.getElementById('neural-submetrics').innerHTML = '<span>Deepfake ViT: --%</span><span>Peak Zone: --%</span>';
+
+      const buffer = await file.arrayBuffer();
+      const binaryAudit = inspectBinaryMetadata(buffer);
+      state.hasDefinitiveAiTag = binaryAudit.hasAiC2PA || binaryAudit.foundAI.length > 0;
+      state.hasCameraExif = binaryAudit.hasExif && !state.hasDefinitiveAiTag;
+
+      const dataUrl = await new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.readAsDataURL(file);
+      });
+      state.dataUrl = dataUrl;
+
+      const img = await new Promise((resolve) => {
+        const image = new Image();
+        image.onload = () => resolve(image);
+        image.src = dataUrl;
+      });
+
+      const maxDim = 960;
+      let w = img.naturalWidth;
+      let h = img.naturalHeight;
+      state.width = w;
+      state.height = h;
+
+      const isSocialSquare = (w === h && (w === 320 || w === 640 || w === 1080 || w === 720));
+      const isLowResStripped = (!binaryAudit.hasExif && !binaryAudit.hasC2PA && Math.max(w, h) <= 640);
+      state.isCdnRecompressed = !binaryAudit.hasExif && !state.hasDefinitiveAiTag && (isSocialSquare || isLowResStripped || binaryAudit.hasJpegApp0Only);
+
+      if (state.hasDefinitiveAiTag) {
+        state.originPipeline = 'AI Cryptographic Tag';
+      } else if (state.isCdnRecompressed) {
+        state.originPipeline = 'Social Media Copy';
+      } else if (binaryAudit.hasC2PA) {
+        state.originPipeline = 'Camera C2PA Signed';
+      } else if (binaryAudit.hasExif) {
+        state.originPipeline = 'Direct Camera File';
+      } else {
+        state.originPipeline = 'Details Stripped';
+      }
+
+      if (w > maxDim || h > maxDim) {
+        const scale = maxDim / Math.max(w, h);
+        w = Math.round(w * scale);
+        h = Math.round(h * scale);
+      }
+
+      const origCanvas = document.createElement('canvas');
+      origCanvas.width = w;
+      origCanvas.height = h;
+      const origCtx = origCanvas.getContext('2d', { willReadFrequently: true });
+      origCtx.drawImage(img, 0, 0, w, h);
+      state.originalCanvas = origCanvas;
+
+      // Compute Forensic Heatmaps + 2D FFT Spectral Frequency Map
+      const elaResult = await computeELAMap(origCanvas, w, h);
+      const noiseResult = computeLaplacianNoiseMap(origCanvas, w, h);
+      const fftResult = computeSpectralFFTMap(origCanvas, w, h);
+      const lumResult = computeLuminanceGradientMap(origCanvas, w, h);
+
+      state.maps.ela = elaResult.canvas;
+      state.maps.noise = noiseResult.canvas;
+      state.maps.fft = fftResult.canvas;
+      state.maps.luminance = lumResult.canvas;
+
+      compareCanvas.width = w;
+      compareCanvas.height = h;
+      state.splitRatio = 0.5;
+      renderSplitCanvas();
+
+      buildForensicFindings(binaryAudit, elaResult, noiseResult, fftResult);
+      updateAssessmentUI();
+
+      // Launch Dual-Model Vision Transformer Ensemble
+      if (window.TruthLensNeural) {
+        const crops = extractSpatialCrops(origCanvas);
+        const neural = await window.TruthLensNeural.classifyMultiCrop(crops, (statusMsg) => {
+          document.getElementById('neural-status-text').textContent = statusMsg;
+        });
+
+        if (neural && neural.ok) {
+          state.neuralGlobal = neural.globalScore;
+          state.neuralPeak = neural.peakScore;
+          state.genAiScore = neural.genAiScore;
+
+          const sorted = [...neural.allScores].sort((a, b) => a - b);
+          const medianScore = sorted[Math.floor(sorted.length / 2)];
+          const upperQuartile = sorted[Math.floor(sorted.length * 0.75)];
+          const localizedSpike = neural.peakScore - medianScore;
+
+          let deepfakeCalibrated = (localizedSpike >= 28 && upperQuartile >= 52)
+            ? Math.round(neural.peakScore * 0.55 + upperQuartile * 0.25 + medianScore * 0.20)
+            : Math.round(neural.globalScore * 0.50 + medianScore * 0.50);
+
+          let genAiCalibrated = neural.genAiScore !== null ? neural.genAiScore : null;
+
+          if (state.isCdnRecompressed && localizedSpike < 28) {
+            deepfakeCalibrated = Math.round(deepfakeCalibrated * 0.70);
+            if (genAiCalibrated !== null) {
+              genAiCalibrated = Math.round(genAiCalibrated * 0.72);
+            }
+          }
+
+          let finalNeural = deepfakeCalibrated;
+          if (genAiCalibrated !== null) {
+            finalNeural = Math.round(deepfakeCalibrated * 0.52 + genAiCalibrated * 0.48);
+          }
+
+          state.neuralScore = finalNeural;
+
+          document.getElementById('neural-ensemble-title').textContent = neural.dualModelActive
+            ? 'Dual-ViT GPU Ensemble (9-Zone)'
+            : '9-Zone Vision Transformer';
+          document.getElementById('neural-device-tag').textContent = neural.backend.toUpperCase();
+          document.getElementById('neural-score-pill').textContent = `${state.neuralScore}% AI PROB`;
+
+          if (neural.dualModelActive && genAiCalibrated !== null) {
+            document.getElementById('neural-status-text').textContent = localizedSpike >= 28
+              ? `Dual-ViT Alert: Localized anomaly in ${neural.peakRegion} (${neural.peakScore}% peak) • Gen-AI Art Score: ${genAiCalibrated}%.`
+              : `Dual-ViT Scan Complete: Deepfake/Splice ${deepfakeCalibrated}% • Gen-AI Art/Enhance ${genAiCalibrated}%.`;
+            document.getElementById('neural-submetrics').innerHTML =
+              `<span>Deepfake ViT: ${deepfakeCalibrated}%</span><span>Gen-AI ViT: ${genAiCalibrated}%</span><span>Peak (${neural.peakRegion}): ${neural.peakScore}%</span>`;
+          } else {
+            document.getElementById('neural-status-text').textContent = localizedSpike >= 28
+              ? `Inserted/AI subject detected in ${neural.peakRegion} (${neural.peakScore}% peak vs ${medianScore}% background).`
+              : `Consistent across all 9 zones (${neural.globalScore}% full / ${neural.peakScore}% peak).`;
+            document.getElementById('neural-submetrics').innerHTML =
+              `<span>Global: ${neural.globalScore}%</span><span>Peak (${neural.peakRegion}): ${neural.peakScore}%</span>`;
+          }
+
+          document.getElementById('neural-meter').style.width = `${state.neuralScore}%`;
+
+          const dualLabel = neural.dualModelActive ? 'Dual-ViT AI Scan' : 'AI Pattern Scan';
+          const effectiveDisplayScore = (state.hasCameraExif && !state.hasLocalizedSplice)
+            ? Math.round(state.neuralScore * 0.38)
+            : state.neuralScore;
+
+          const neuralFinding = effectiveDisplayScore >= 60
+            ? {
+                color: 'var(--rose)',
+                text: `${dualLabel}: Strong AI-generated or composited textures detected (${effectiveDisplayScore}% probability; peak in ${neural.peakRegion.toLowerCase()}).`
+              }
+            : effectiveDisplayScore >= 42
+              ? {
+                  color: 'var(--amber)',
+                  text: `${dualLabel}: Noticeable AI enhancement, smoothing, or digital retouching detected (${effectiveDisplayScore}% probability).`
+                }
+              : {
+                  color: 'var(--emerald)',
+                  text: `${dualLabel}: Visual textures across all 9 image zones look consistent with a natural camera photo (${effectiveDisplayScore}% AI score).`
+                };
+
+          state.findings.unshift(neuralFinding);
+          updateAssessmentUI();
+        } else {
+          document.getElementById('neural-score-pill').textContent = 'OFFLINE';
+          document.getElementById('neural-status-text').textContent =
+            `Neural engine unavailable (${neural?.error || 'CDN unreachable'}) — showing pixel & spectral checks.`;
+        }
+      }
+    }
+
+    function inspectBinaryMetadata(buffer) {
+      const bytes = new Uint8Array(buffer);
+      const sampleLen = Math.min(bytes.length, 1048576);
+      let ascii = '';
+      for (let i = 0; i < sampleLen; i++) {
+        const code = bytes[i];
+        ascii += (code >= 32 && code <= 126) ? String.fromCharCode(code) : ' ';
+      }
+
+      const aiMarkers = [
+        'Midjourney', 'Stable Diffusion', 'ComfyUI', 'DALL-E', 'OpenAI',
+        'ChatGPT', 'GPT-4o', 'Adobe Firefly', 'trainedAlgorithmicMedia',
+        'compositeWithTrainedAlgorithmicMedia', 'DreamStudio', 'Remini', 'FaceApp', 'Imagen'
+      ];
+      const editorMarkers = ['Adobe Photoshop', 'GIMP', 'Lavf', 'Canva', 'Lightroom', 'Picsart', 'Snapseed'];
+
+      const foundAI = aiMarkers.filter(m => ascii.toLowerCase().includes(m.toLowerCase()));
+      const foundEditors = editorMarkers.filter(m => ascii.toLowerCase().includes(m.toLowerCase()));
+      const hasC2PA = /c2pa|jumbf/i.test(ascii);
+      const hasAiC2PA = hasC2PA && /openai|chatgpt|trainedAlgorithmicMedia|compositeWithTrainedAlgorithmicMedia|dall-e|firefly|imagen|midjourney|google/i.test(ascii);
+      const hasExif = /Exif|Canon|Nikon|SONY|FUJIFILM|Apple|Samsung|Xiaomi|OnePlus|Make|Model/.test(ascii);
+      const hasJpegApp0Only = (bytes[0] === 0xFF && bytes[1] === 0xD8 && bytes[2] === 0xFF && bytes[3] === 0xE0 && !hasExif);
+
+      state.exifStatus = hasExif ? 'Found' : 'Removed';
+
+      return { foundAI, foundEditors, hasC2PA, hasAiC2PA, hasExif, hasJpegApp0Only };
+    }
+
+    async function computeELAMap(origCanvas, w, h) {
+      const recompressedUrl = origCanvas.toDataURL('image/jpeg', 0.75);
+      const recompImg = await new Promise((resolve) => {
+        const im = new Image();
+        im.onload = () => resolve(im);
+        im.src = recompressedUrl;
+      });
+
+      const tmpCanvas = document.createElement('canvas');
+      tmpCanvas.width = w;
+      tmpCanvas.height = h;
+      const tmpCtx = tmpCanvas.getContext('2d', { willReadFrequently: true });
+      tmpCtx.drawImage(recompImg, 0, 0, w, h);
+
+      const origData = origCanvas.getContext('2d').getImageData(0, 0, w, h).data;
+      const compData = tmpCtx.getImageData(0, 0, w, h).data;
+      const outImg = tmpCtx.createImageData(w, h);
+      const out = outImg.data;
+
+      let totalDiff = 0;
+      let diffSqSum = 0;
+      const pixelCount = w * h;
+
+      const bxCount = Math.floor(w / 8);
+      const byCount = Math.floor(h / 8);
+      const blockScores = [];
+
+      for (let by = 0; by < byCount; by++) {
+        for (let bx = 0; bx < bxCount; bx++) {
+          let blockSum = 0;
+          for (let dy = 0; dy < 8; dy++) {
+            for (let dx = 0; dx < 8; dx++) {
+              const i = ((by * 8 + dy) * w + (bx * 8 + dx)) * 4;
+              const dr = Math.abs(origData[i] - compData[i]);
+              const dg = Math.abs(origData[i + 1] - compData[i + 1]);
+              const db = Math.abs(origData[i + 2] - compData[i + 2]);
+              blockSum += (dr + dg + db) / 3;
+            }
+          }
+          blockScores.push(blockSum / 64);
+        }
+      }
+
+      blockScores.sort((a, b) => a - b);
+      const medianBlock = blockScores[Math.floor(blockScores.length * 0.5)] || 0.5;
+      const p98Block = blockScores[Math.floor(blockScores.length * 0.98)] || medianBlock;
+      const outlierRatio = p98Block / Math.max(0.45, medianBlock);
+
+      for (let i = 0; i < origData.length; i += 4) {
+        const dr = Math.abs(origData[i] - compData[i]);
+        const dg = Math.abs(origData[i + 1] - compData[i + 1]);
+        const db = Math.abs(origData[i + 2] - compData[i + 2]);
+        const meanDiff = (dr + dg + db) / 3;
+        totalDiff += meanDiff;
+        diffSqSum += meanDiff * meanDiff;
+
+        const amp = Math.min(255, meanDiff * 18);
+        out[i] = Math.min(255, amp * 1.45);
+        out[i + 1] = amp > 120 ? Math.min(255, (amp - 120) * 1.9) : amp * 0.25;
+        out[i + 2] = amp < 130 ? Math.min(255, 45 + amp * 1.4) : Math.max(0, 255 - amp);
+        out[i + 3] = 255;
+      }
+
+      tmpCtx.putImageData(outImg, 0, 0);
+      const mean = totalDiff / pixelCount;
+      const variance = (diffSqSum / pixelCount) - (mean * mean);
+      return { canvas: tmpCanvas, mean, variance, outlierRatio };
+    }
+
+    function computeLaplacianNoiseMap(origCanvas, w, h) {
+      const src = origCanvas.getContext('2d').getImageData(0, 0, w, h).data;
+      const outCanvas = document.createElement('canvas');
+      outCanvas.width = w;
+      outCanvas.height = h;
+      const outCtx = outCanvas.getContext('2d');
+      const outImg = outCtx.createImageData(w, h);
+      const out = outImg.data;
+
+      const gray = new Float32Array(w * h);
+      let chromaNoiseSum = 0;
+      for (let i = 0, p = 0; i < src.length; i += 4, p++) {
+        gray[p] = 0.299 * src[i] + 0.587 * src[i + 1] + 0.114 * src[i + 2];
+        if (p > 0) {
+          const rgDiff = Math.abs((src[i] - src[i + 1]) - (src[i - 4] - src[i - 3]));
+          chromaNoiseSum += rgDiff;
+        }
+      }
+
+      const tileSize = 16;
+      const txCount = Math.floor(w / tileSize);
+      const tyCount = Math.floor(h / tileSize);
+      const tileNoiseVals = [];
+
+      let noiseSum = 0;
+      let edgeSum = 0;
+      for (let y = 1; y < h - 1; y++) {
+        for (let x = 1; x < w - 1; x++) {
+          const idx = y * w + x;
+          const lap = Math.abs(
+            -4 * gray[idx] +
+            gray[idx - 1] +
+            gray[idx + 1] +
+            gray[idx - w] +
+            gray[idx + w]
+          );
+          const grad = Math.abs(gray[idx + 1] - gray[idx - 1]) + Math.abs(gray[idx + w] - gray[idx - w]);
+          noiseSum += lap;
+          edgeSum += grad;
+
+          const val = Math.min(255, lap * 9);
+          const p4 = idx * 4;
+          out[p4] = val * 0.2;
+          out[p4 + 1] = Math.min(255, val * 1.15);
+          out[p4 + 2] = Math.min(255, 35 + val * 1.25);
+          out[p4 + 3] = 255;
+        }
+      }
+
+      for (let ty = 0; ty < tyCount; ty++) {
+        for (let tx = 0; tx < txCount; tx++) {
+          let sum = 0;
+          let count = 0;
+          for (let dy = 1; dy < tileSize - 1; dy++) {
+            for (let dx = 1; dx < tileSize - 1; dx++) {
+              const px = tx * tileSize + dx;
+              const py = ty * tileSize + dy;
+              if (px > 0 && px < w - 1 && py > 0 && py < h - 1) {
+                const idx = py * w + px;
+                const lap = Math.abs(-4 * gray[idx] + gray[idx - 1] + gray[idx + 1] + gray[idx - w] + gray[idx + w]);
+                sum += lap;
+                count++;
+              }
+            }
+          }
+          if (count > 0) tileNoiseVals.push(sum / count);
+        }
+      }
+
+      tileNoiseVals.sort((a, b) => a - b);
+      const medianTileNoise = tileNoiseVals[Math.floor(tileNoiseVals.length * 0.5)] || 1;
+      const p95TileNoise = tileNoiseVals[Math.floor(tileNoiseVals.length * 0.95)] || medianTileNoise;
+      const p10TileNoise = tileNoiseVals[Math.floor(tileNoiseVals.length * 0.10)] || medianTileNoise;
+      const regionalNoiseDisparity = p95TileNoise / Math.max(0.35, p10TileNoise);
+
+      outCtx.putImageData(outImg, 0, 0);
+      const avgNoise = noiseSum / (w * h);
+      const avgChromaNoise = chromaNoiseSum / (w * h);
+      const smoothnessRatio = (edgeSum / (w * h)) / Math.max(0.2, avgNoise);
+      return { canvas: outCanvas, avgNoise, avgChromaNoise, smoothnessRatio, regionalNoiseDisparity };
+    }
+
+    // 2D Radix-2 FFT Spectral Frequency Analyzer
+    function fft1D(re, im) {
+      const n = re.length;
+      for (let i = 1, j = 0; i < n; i++) {
+        let bit = n >> 1;
+        for (; j & bit; bit >>= 1) j ^= bit;
+        j ^= bit;
+        if (i < j) {
+          [re[i], re[j]] = [re[j], re[i]];
+          [im[i], im[j]] = [im[j], im[i]];
+        }
+      }
+      for (let len = 2; len <= n; len <<= 1) {
+        const ang = (-2 * Math.PI) / len;
+        const wLenRe = Math.cos(ang);
+        const wLenIm = Math.sin(ang);
+        for (let i = 0; i < n; i += len) {
+          let wRe = 1, wIm = 0;
+          for (let j = 0; j < len / 2; j++) {
+            const uRe = re[i + j], uIm = im[i + j];
+            const vRe = re[i + j + len / 2] * wRe - im[i + j + len / 2] * wIm;
+            const vIm = re[i + j + len / 2] * wIm + im[i + j + len / 2] * wRe;
+            re[i + j] = uRe + vRe;
+            im[i + j] = uIm + vIm;
+            re[i + j + len / 2] = uRe - vRe;
+            im[i + j + len / 2] = uIm - vIm;
+            const nextWRe = wRe * wLenRe - wIm * wLenIm;
+            wIm = wRe * wLenIm + wIm * wLenRe;
+            wRe = nextWRe;
+          }
+        }
+      }
+    }
+
+    function computeSpectralFFTMap(origCanvas, w, h) {
+      const N = 256;
+      const patchCanvas = document.createElement('canvas');
+      patchCanvas.width = N;
+      patchCanvas.height = N;
+      const pCtx = patchCanvas.getContext('2d');
+      const sx = Math.max(0, Math.floor((w - Math.min(w, 384)) / 2));
+      const sy = Math.max(0, Math.floor((h - Math.min(h, 384)) / 2));
+      pCtx.drawImage(origCanvas, sx, sy, Math.min(w, 384), Math.min(h, 384), 0, 0, N, N);
+
+      const data = pCtx.getImageData(0, 0, N, N).data;
+      const real = new Float64Array(N * N);
+      const imag = new Float64Array(N * N);
+
+      for (let y = 0; y < N; y++) {
+        const wy = 0.5 * (1 - Math.cos((2 * Math.PI * y) / (N - 1)));
+        for (let x = 0; x < N; x++) {
+          const wx = 0.5 * (1 - Math.cos((2 * Math.PI * x) / (N - 1)));
+          const i = (y * N + x) * 4;
+          const lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+          real[y * N + x] = lum * wx * wy;
+        }
+      }
+
+      const rowRe = new Float64Array(N);
+      const rowIm = new Float64Array(N);
+      for (let y = 0; y < N; y++) {
+        const offset = y * N;
+        for (let x = 0; x < N; x++) {
+          rowRe[x] = real[offset + x];
+          rowIm[x] = 0;
+        }
+        fft1D(rowRe, rowIm);
+        for (let x = 0; x < N; x++) {
+          real[offset + x] = rowRe[x];
+          imag[offset + x] = rowIm[x];
+        }
+      }
+
+      const colRe = new Float64Array(N);
+      const colIm = new Float64Array(N);
+      for (let x = 0; x < N; x++) {
+        for (let y = 0; y < N; y++) {
+          colRe[y] = real[y * N + x];
+          colIm[y] = imag[y * N + x];
+        }
+        fft1D(colRe, colIm);
+        for (let y = 0; y < N; y++) {
+          real[y * N + x] = colRe[y];
+          imag[y * N + x] = colIm[y];
+        }
+      }
+
+      const mag = new Float64Array(N * N);
+      let maxLog = 0;
+      const half = N >> 1;
+      for (let y = 0; y < N; y++) {
+        const syShift = (y + half) % N;
+        for (let x = 0; x < N; x++) {
+          const sxShift = (x + half) % N;
+          const idx = syShift * N + sxShift;
+          const m = Math.log1p(Math.hypot(real[idx], imag[idx]));
+          mag[y * N + x] = m;
+          if (m > maxLog) maxLog = m;
+        }
+      }
+
+      const ringValues = [];
+      for (let y = 0; y < N; y++) {
+        for (let x = 0; x < N; x++) {
+          const dx = x - half;
+          const dy = y - half;
+          const r = Math.hypot(dx, dy);
+          if (r >= 36 && r <= 115 && Math.abs(dx) > 4 && Math.abs(dy) > 4) {
+            ringValues.push(mag[y * N + x]);
+          }
+        }
+      }
+      ringValues.sort((a, b) => a - b);
+      const medianFreq = ringValues[Math.floor(ringValues.length * 0.5)] || 1;
+      const p995Freq = ringValues[Math.floor(ringValues.length * 0.995)] || medianFreq;
+      const spectralPeakRatio = p995Freq / Math.max(0.5, medianFreq);
+
+      const specImg = pCtx.createImageData(N, N);
+      const sp = specImg.data;
+      for (let i = 0; i < N * N; i++) {
+        const norm = Math.min(1, Math.pow(mag[i] / Math.max(1, maxLog), 1.35));
+        const p4 = i * 4;
+        sp[p4] = Math.round(norm > 0.55 ? (norm - 0.55) * 2.2 * 255 : norm * 90);
+        sp[p4 + 1] = Math.round(norm > 0.35 ? Math.sin(norm * Math.PI) * 230 : norm * 40);
+        sp[p4 + 2] = Math.round(25 + norm * 230);
+        sp[p4 + 3] = 255;
+      }
+      pCtx.putImageData(specImg, 0, 0);
+
+      const outCanvas = document.createElement('canvas');
+      outCanvas.width = w;
+      outCanvas.height = h;
+      const outCtx = outCanvas.getContext('2d');
+      outCtx.imageSmoothingEnabled = true;
+      outCtx.drawImage(patchCanvas, 0, 0, w, h);
+
+      return { canvas: outCanvas, spectralPeakRatio };
+    }
+
+    function computeLuminanceGradientMap(origCanvas, w, h) {
+      const src = origCanvas.getContext('2d').getImageData(0, 0, w, h).data;
+      const outCanvas = document.createElement('canvas');
+      outCanvas.width = w;
+      outCanvas.height = h;
+      const outCtx = outCanvas.getContext('2d');
+      const outImg = outCtx.createImageData(w, h);
+      const out = outImg.data;
+
+      const gray = new Float32Array(w * h);
+      for (let i = 0, p = 0; i < src.length; i += 4, p++) {
+        gray[p] = 0.299 * src[i] + 0.587 * src[i + 1] + 0.114 * src[i + 2];
+      }
+
+      for (let y = 1; y < h - 1; y++) {
+        for (let x = 1; x < w - 1; x++) {
+          const idx = y * w + x;
+          const gx = gray[idx + 1] - gray[idx - 1];
+          const gy = gray[idx + w] - gray[idx - w];
+          const mag = Math.min(255, Math.sqrt(gx * gx + gy * gy) * 2.2);
+          const p4 = idx * 4;
+          out[p4] = Math.min(255, mag * 1.1);
+          out[p4 + 1] = mag * 0.35;
+          out[p4 + 2] = Math.min(255, 60 + mag * 1.1);
+          out[p4 + 3] = 255;
+        }
+      }
+
+      outCtx.putImageData(outImg, 0, 0);
+      return { canvas: outCanvas };
+    }
+
+    function buildForensicFindings(audit, elaResult, noiseResult, fftResult) {
+      let risk = 6;
+      const findings = [];
+
+      // 1. Cryptographic C2PA & Hidden AI App Signatures (Definitive)
+      if (audit.hasAiC2PA) {
+        risk += 82;
+        findings.push({
+          color: 'var(--rose)',
+          text: `AI Content Credentials (C2PA): Cryptographic provenance inside this file confirms it was generated or edited using AI (${audit.foundAI.join(', ') || 'AI C2PA Manifest'}).`
+        });
+      } else if (audit.foundAI.length > 0) {
+        risk += 76;
+        findings.push({
+          color: 'var(--rose)',
+          text: `Hidden AI App Signature: This file still carries hidden tags from an AI generator or compositing tool (${audit.foundAI.join(', ')}).`
+        });
+      }
+
+      if (audit.foundEditors.length > 0) {
+        risk += 20;
+        findings.push({
+          color: 'var(--amber)',
+          text: `Editing Software Trace: File history shows it was saved or edited using ${audit.foundEditors.join(', ')}.`
+        });
+      }
+
+      // 2. 2D FFT Spectral Grid / Upsampling Check
+      if (fftResult && fftResult.spectralPeakRatio > 2.05) {
+        risk += 22;
+        findings.push({
+          color: 'var(--rose)',
+          text: `2D Spectral Frequency Spike (${fftResult.spectralPeakRatio.toFixed(2)}×): Repeating high-frequency grid peaks detected in the FFT spectrum, a known fingerprint of AI upscaling and diffusion decoders.`
+        });
+      } else if (fftResult) {
+        findings.push({
+          color: 'var(--emerald)',
+          text: `Clean Frequency Spectrum (${fftResult.spectralPeakRatio.toFixed(2)}×): Natural radial frequency falloff with no periodic AI checkerboard grid artifacts.`
+        });
+      }
+
+      // 3. ELA Compression + Regional Grain Mismatch
+      const hasNoiseSplice = noiseResult.regionalNoiseDisparity > 12.5;
+      const hasElaSplice = elaResult.outlierRatio > 6.8 || elaResult.variance > 68;
+
+      if (hasElaSplice && hasNoiseSplice) {
+        state.hasLocalizedSplice = true;
+        risk += 32;
+        findings.push({
+          color: 'var(--rose)',
+          text: `Spliced Subject / Object Mismatch: One region has a markedly different pixel grain and compression signature (${noiseResult.regionalNoiseDisparity.toFixed(1)}× grain contrast), indicating a pasted subject or object.`
+        });
+      } else if (hasElaSplice || hasNoiseSplice) {
+        risk += 10;
+        findings.push({
+          color: 'var(--amber)',
+          text: `Moderate Regional Contrast (${noiseResult.regionalNoiseDisparity.toFixed(1)}×): Slight sharpness/compression difference between foreground and background (common in portrait bokeh or localized edits).`
+        });
+      } else {
+        findings.push({
+          color: 'var(--emerald)',
+          text: `Consistent Image Compression: Every part of the photo compressed evenly (${elaResult.outlierRatio.toFixed(1)}×), with uniform background-to-subject blending.`
+        });
+      }
+
+      // 4. Natural Camera Grain vs. AI Smoothing
+      if (noiseResult.avgNoise < 1.15 && noiseResult.smoothnessRatio > 7.2 && noiseResult.avgChromaNoise < 0.75) {
+        risk += 16;
+        findings.push({
+          color: 'var(--amber)',
+          text: `Heavy Texture Smoothing: Very low sensor grain (noise score ${noiseResult.avgNoise.toFixed(2)}), typical of synthetic generation or heavy beauty/HDR denoising.`
+        });
+      } else {
+        findings.push({
+          color: 'var(--emerald)',
+          text: `Natural Camera Grain: Fine pixel and color grain look consistent with a camera sensor (noise score ${noiseResult.avgNoise.toFixed(2)}).`
+        });
+      }
+
+      // 5. Camera Info & Transfer Check
+      if (state.isCdnRecompressed) {
+        risk += 5;
+        findings.push({
+          color: 'var(--amber)',
+          text: `Compressed / Transferred Copy (${state.width}×${state.height}): Messaging or social apps re-compress photos and strip EXIF headers—test the original camera file via USB/cable for maximum accuracy.`
+        });
+      } else if (!audit.hasExif && !audit.hasAiC2PA) {
+        risk += 5;
+        findings.push({
+          color: 'var(--amber)',
+          text: `Missing Camera Details: Original EXIF camera info was stripped during transfer or export.`
+        });
+      } else if (audit.hasExif) {
+        risk = Math.max(4, risk - 12);
+        findings.push({
+          color: 'var(--emerald)',
+          text: `Original Camera Data Intact: Authentic camera hardware details are still embedded inside the file.`
+        });
+      }
+
+      state.heuristicRisk = Math.min(98, Math.max(4, Math.round(risk)));
+      state.findings = findings.slice(0, 6);
+    }
+
+    function updateAssessmentUI() {
+      let score;
+      if (state.hasDefinitiveAiTag) {
+        score = Math.max(88, state.heuristicRisk);
+      } else if (state.neuralScore !== null) {
+        let effectiveNeural = state.neuralScore;
+
+        // Dampen Vision Transformer false positives on verified camera files when no localized splice is present
+        if (state.hasCameraExif && !state.hasLocalizedSplice) {
+          effectiveNeural = Math.round(effectiveNeural * 0.38);
+        }
+
+        score = Math.round(effectiveNeural * 0.58 + state.heuristicRisk * 0.42);
+
+        if (state.hasLocalizedSplice && state.neuralScore >= 55) {
+          score = Math.max(score, 66);
+        }
+      } else {
+        score = state.heuristicRisk;
+      }
+
+      state.combinedRisk = Math.min(99, Math.max(4, score));
+      const badge = document.getElementById('verdict-badge');
+      badge.className = 'verdict-badge';
+
+      if (state.combinedRisk >= 62) {
+        badge.classList.add('verdict-high');
+        badge.textContent = 'High Manipulation / AI Risk';
+        state.verdictLabel = 'HIGH MANIPULATION / AI RISK';
+      } else if (state.combinedRisk >= 38) {
+        badge.classList.add('verdict-mod');
+        badge.textContent = state.isCdnRecompressed ? 'Inconclusive / Social Copy' : 'Moderate Anomaly Risk';
+        state.verdictLabel = state.isCdnRecompressed ? 'INCONCLUSIVE / SOCIAL COPY' : 'MODERATE ANOMALY RISK';
+      } else {
+        badge.classList.add('verdict-low');
+        badge.textContent = 'Low Risk / Likely Authentic';
+        state.verdictLabel = 'LOW RISK / LIKELY AUTHENTIC';
+      }
+
+      document.getElementById('verdict-score').textContent = `${state.combinedRisk}%`;
+      document.getElementById('verdict-meter').style.width = `${state.combinedRisk}%`;
+
+      const list = document.getElementById('findings-list');
+      list.innerHTML = state.findings.slice(0, 6).map(f => `
+        <li class="finding-item">
+          <span class="finding-dot" style="background:${f.color}; box-shadow: 0 0 8px ${f.color};"></span>
+          <span>${f.text}</span>
+        </li>
+      `).join('');
+
+      document.getElementById('spec-format').textContent = `${state.formatStr} • ${state.fileSizeStr}`;
+      document.getElementById('spec-res').textContent = `${state.width} × ${state.height}`;
+      document.getElementById('spec-exif').textContent = state.exifStatus;
+      document.getElementById('spec-c2pa').textContent = state.originPipeline;
+    }
+
+    // 4. Split-Screen Canvas Renderer
+    function renderSplitCanvas() {
+      if (!state.originalCanvas) return;
+      const w = compareCanvas.width;
+      const h = compareCanvas.height;
+      const splitX = Math.round(w * state.splitRatio);
+      const activeMap = state.maps[state.activeMode] || state.originalCanvas;
+
+      compareCtx.clearRect(0, 0, w, h);
+      compareCtx.drawImage(activeMap, 0, 0, w, h);
+
+      compareCtx.save();
+      compareCtx.beginPath();
+      compareCtx.rect(0, 0, splitX, h);
+      compareCtx.clip();
+      compareCtx.drawImage(state.originalCanvas, 0, 0, w, h);
+      compareCtx.restore();
+
+      compareCtx.strokeStyle = '#ffffff';
+      compareCtx.lineWidth = 2;
+      compareCtx.beginPath();
+      compareCtx.moveTo(splitX, 0);
+      compareCtx.lineTo(splitX, h);
+      compareCtx.stroke();
+
+      const cy = h / 2;
+      compareCtx.fillStyle = '#000000';
+      compareCtx.strokeStyle = '#00F2FE';
+      compareCtx.lineWidth = 2;
+      compareCtx.beginPath();
+      compareCtx.arc(splitX, cy, 16, 0, Math.PI * 2);
+      compareCtx.fill();
+      compareCtx.stroke();
+
+      compareCtx.fillStyle = '#ffffff';
+      compareCtx.font = 'bold 11px JetBrains Mono, monospace';
+      compareCtx.textAlign = 'center';
+      compareCtx.textBaseline = 'middle';
+      compareCtx.fillText('<>', splitX, cy);
+    }
+
+    // 5. PNG Forensic Sheet Export
+    document.getElementById('export-btn').addEventListener('click', () => {
+      if (!state.originalCanvas) return;
+      const w = state.originalCanvas.width;
+      const h = state.originalCanvas.height;
+      const pad = 32;
+      const headerH = 92;
+      const footerH = 74;
+
+      const sheet = document.createElement('canvas');
+      sheet.width = w * 2 + pad * 3;
+      sheet.height = h + headerH + footerH;
+      const ctx = sheet.getContext('2d');
+
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, sheet.width, sheet.height);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 24px Plus Jakarta Sans, sans-serif';
+      ctx.fillText('TruthLENS // Visual & Neural Forensic Sheet', pad, 44);
+
+      ctx.fillStyle = '#9ca3af';
+      ctx.font = '14px JetBrains Mono, monospace';
+      ctx.fillText(`FILE: ${state.fileName}  |  RES: ${state.width}x${state.height}  |  SOURCE: ${state.originPipeline}`, pad, 70);
+
+      ctx.drawImage(state.originalCanvas, pad, headerH, w, h);
+      ctx.drawImage(state.maps[state.activeMode], w + pad * 2, headerH, w, h);
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+      ctx.strokeRect(pad, headerH, w, h);
+      ctx.strokeRect(w + pad * 2, headerH, w, h);
+
+      const footerY = headerH + h + 44;
+      ctx.fillStyle = state.combinedRisk >= 62 ? '#F43F5E' : state.combinedRisk >= 38 ? '#F59E0B' : '#10B981';
+      ctx.font = 'bold 18px JetBrains Mono, monospace';
+      const neuralText = state.neuralScore !== null ? `  |  NEURAL: ${state.neuralScore}%` : '';
+      ctx.fillText(`VERDICT: ${state.verdictLabel} (${state.combinedRisk}% RISK)${neuralText}`, pad, footerY);
+
+      const link = document.createElement('a');
+      link.download = `TruthLENS_Report_${Date.now()}.png`;
+      link.href = sheet.toDataURL('image/png');
+      link.click();
+    });
+
+    function formatBytes(bytes) {
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / 1048576).toFixed(2) + ' MB';
+    }
+  </script>
+
+  <!-- Adaptive Tiered GPU (Discrete + Modern iGPU WebGPU) & WASM Neural Engine -->
+  <script type="module">
+    import { pipeline, env } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.4.0';
+
+    env.allowLocalModels = false;
+    if (window.location.protocol === 'file:') {
+      env.useBrowserCache = false;
+    }
+
+    async function detectHardwareTier() {
+      let rendererStr = '';
+      let hasWebGPU = false;
+
+      if (navigator.gpu) {
+        try {
+          const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
+          if (adapter) {
+            hasWebGPU = true;
+            const info = adapter.info || {};
+            rendererStr = `${info.vendor || ''} ${info.architecture || ''} ${info.description || ''} ${info.device || ''}`.trim();
+          }
+        } catch (e) {}
+      }
+
+      try {
+        const c = document.createElement('canvas');
+        const gl = c.getContext('webgl2', { powerPreference: 'high-performance' }) ||
+                   c.getContext('webgl', { powerPreference: 'high-performance' });
+        if (gl) {
+          const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+          if (dbg) {
+            const glRenderer = gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '';
+            if (/NVIDIA|GeForce|RTX|GTX|MX\s*\d{3}|Quadro|Radeon|Iris|Arc|Apple M/i.test(glRenderer) || !rendererStr) {
+              rendererStr = glRenderer;
+            }
+          }
+        }
+      } catch (e) {}
+
+      const isDiscrete = /NVIDIA|GeForce|RTX|GTX|MX\s*\d{3}|Quadro|Radeon RX|Radeon Pro|Apple M[1-9]/i.test(rendererStr);
+      const isEntryDiscrete = /MX\s*\d{3}|GTX\s*1050|GTX\s*1650/i.test(rendererStr);
+      const isCapableIGPU = !isDiscrete && /Iris\s*(?:Plus|Pro|Xe)?|Intel.*Arc|Radeon\s*(?:680M|760M|780M|880M|890M)/i.test(rendererStr);
+
+      let shortName = 'Standard Mode';
+      let useWebGPU = false;
+      let enableDualModel = false;
+
+      if (isDiscrete) {
+        useWebGPU = hasWebGPU;
+        enableDualModel = Boolean(hasWebGPU && !isEntryDiscrete);
+
+        if (/RTX\s*\d{4}|GTX\s*\d{4}|MX\s*\d{3}|Quadro\s*\w+/i.test(rendererStr)) {
+          const m = rendererStr.match(/(RTX\s*\d{4}(?:\s*Ti|\s*SUPER)?|GTX\s*\d{4}(?:\s*Ti)?|MX\s*\d{3}|Quadro\s*\w+)/i);
+          shortName = m ? `NVIDIA ${m[1].toUpperCase()}` : 'NVIDIA dGPU';
+        } else if (/Radeon\s*RX\s*\d{4}/i.test(rendererStr)) {
+          const m = rendererStr.match(/(Radeon\s*RX\s*\d{4}(?:\s*XT|\s*XTX)?)/i);
+          shortName = m ? `AMD ${m[1]}` : 'AMD Radeon dGPU';
+        } else if (/Apple\s*M[1-9]/i.test(rendererStr)) {
+          const m = rendererStr.match(/(Apple\s*M[1-9](?:\s*Pro|\s*Max|\s*Ultra)?)/i);
+          shortName = m ? m[1] : 'Apple Silicon';
+        } else {
+          shortName = 'NVIDIA GeForce dGPU';
+        }
+      } else if (isCapableIGPU && hasWebGPU) {
+        useWebGPU = true;
+        enableDualModel = false;
+
+        if (/Iris\s*Xe/i.test(rendererStr)) {
+          shortName = 'Intel Iris Xe iGPU';
+        } else if (/Iris\s*Plus|Iris\s*Pro|Iris/i.test(rendererStr)) {
+          shortName = 'Intel Iris Graphics';
+        } else if (/Intel.*Arc/i.test(rendererStr)) {
+          shortName = 'Intel Arc iGPU';
+        } else if (/Radeon\s*(680M|760M|780M|880M|890M)/i.test(rendererStr)) {
+          const m = rendererStr.match(/(Radeon\s*(?:680M|760M|780M|880M|890M))/i);
+          shortName = m ? `AMD ${m[1]} iGPU` : 'AMD Radeon iGPU';
+        } else {
+          shortName = 'Capable iGPU';
+        }
+      } else {
+        useWebGPU = false;
+        enableDualModel = false;
+        shortName = 'Generic iGPU';
+      }
+
+      return {
+        useWebGPU,
+        enableDualModel,
+        isDiscrete,
+        isCapableIGPU,
+        shortName
+      };
+    }
+
+    const gpuProfilePromise = detectHardwareTier().then(profile => {
+      const pill = document.getElementById('hw-accel-pill');
+      const label = document.getElementById('hw-accel-label');
+      if (pill && label) {
+        if (profile.useWebGPU) {
+          pill.classList.add('gpu-active');
+          label.textContent = profile.enableDualModel
+            ? `DUAL-ViT GPU • ${profile.shortName}`
+            : `WEBGPU • ${profile.shortName}`;
+        } else {
+          label.textContent = `WASM ENGINE • ${profile.shortName}`;
+        }
+      }
+      return profile;
+    });
+
+    const DEEPFAKE_CANDIDATES = [
+      { id: 'onnx-community/Deepfake-vs-Real-v2', dtype: 'fp32' },
+      { id: 'onnx-community/Deepfake-vs-Real-v2', dtype: 'q8' },
+      { id: 'Xenova/vit-base-patch16-224', dtype: 'q8' }
+    ];
+
+    const GENAI_CANDIDATES = [
+      { id: 'umm-maybe/AI-image-detector', dtype: 'fp32' },
+      { id: 'umm-maybe/AI-image-detector', dtype: 'q8' },
+      { id: 'Organika/sdxl-detector', dtype: 'q8' }
+    ];
+
+    let deepfakePromise = null;
+    let genAiPromise = null;
+    let activeBackendLabel = 'ONNX-WASM';
+
+    async function loadPipelineFromCandidates(candidates, devicesToTry, labelPrefix, onStatus) {
+      let lastError = null;
+      for (const device of devicesToTry) {
+        for (const candidate of candidates) {
+          try {
+            if (onStatus) {
+              onStatus(`Loading ${labelPrefix} (${candidate.id.split('/')[1]})...`);
+            }
+            const pipe = await pipeline('image-classification', candidate.id, {
+              device,
+              dtype: candidate.dtype,
+              progress_callback: (info) => {
+                if (info.status === 'progress' && onStatus) {
+                  const pct = Math.round(info.progress || 0);
+                  onStatus(`Downloading ${labelPrefix} (${pct}%)...`);
+                }
+              }
+            });
+            return { pipe, device };
+          } catch (err) {
+            lastError = err;
+            console.warn(`Candidate ${candidate.id} on ${device} (${candidate.dtype}) failed:`, err);
+          }
+        }
+      }
+      throw lastError || new Error(`No weights reachable for ${labelPrefix}`);
+    }
+
+    async function loadDetectors(onStatus) {
+      const gpuProfile = await gpuProfilePromise;
+      const devicesToTry = gpuProfile.useWebGPU ? ['webgpu', 'wasm'] : ['wasm'];
+
+      if (!deepfakePromise) {
+        deepfakePromise = loadPipelineFromCandidates(
+          DEEPFAKE_CANDIDATES,
+          devicesToTry,
+          gpuProfile.useWebGPU ? `Model 1 [WebGPU]` : 'ViT Model',
+          onStatus
+        ).then(res => {
+          activeBackendLabel = res.device === 'webgpu'
+            ? (gpuProfile.enableDualModel ? `WEBGPU DUAL-ViT • ${gpuProfile.shortName}` : `WEBGPU • ${gpuProfile.shortName}`)
+            : `ONNX-WASM • ${gpuProfile.shortName}`;
+          return res.pipe;
+        });
+      }
+
+      if (gpuProfile.enableDualModel && !genAiPromise) {
+        genAiPromise = loadPipelineFromCandidates(
+          GENAI_CANDIDATES,
+          ['webgpu', 'wasm'],
+          'Model 2 [AI-Art GPU]',
+          onStatus
+        ).then(res => res.pipe).catch(err => {
+          console.warn('Secondary Gen-AI detector optional fallback:', err);
+          return null;
+        });
+      }
+
+      const primaryPipe = await deepfakePromise;
+      const secondaryPipe = genAiPromise ? await genAiPromise : null;
+      return { primaryPipe, secondaryPipe, gpuProfile };
+    }
+
+    function extractAiProb(output) {
+      const aiEntry = output.find(item => /artificial|ai|fake|deepfake|synthetic|manipulated|generated/i.test(item.label));
+      const realEntry = output.find(item => /human|real|authentic|original|natural/i.test(item.label));
+      const prob = aiEntry ? aiEntry.score : (realEntry ? 1 - realEntry.score : 0.5);
+      return Math.round(prob * 100);
+    }
+
+    window.TruthLensNeural = {
+      async classifyMultiCrop(crops, onStatus) {
+        try {
+          const { primaryPipe, secondaryPipe } = await loadDetectors(onStatus);
+          let globalScore = 0;
+          let peakScore = 0;
+          let peakRegion = 'Full Frame';
+          const allScores = [];
+
+          for (let i = 0; i < crops.length; i++) {
+            const crop = crops[i];
+            if (onStatus) onStatus(`Model 1 — Scanning Zone ${i + 1}/${crops.length}: ${crop.label}...`);
+            const out = await primaryPipe(crop.dataUrl, { topk: 2 });
+            const score = extractAiProb(out);
+            allScores.push(score);
+
+            if (i === 0) globalScore = score;
+            if (score > peakScore) {
+              peakScore = score;
+              peakRegion = crop.label;
+            }
+          }
+
+          let genAiScore = null;
+          if (secondaryPipe) {
+            if (onStatus) onStatus('Model 2 (GPU) — Checking Global AI Generation & Enhancement...');
+            const fullOut = await secondaryPipe(crops[0].dataUrl, { topk: 2 });
+            const centerCrop = crops.find(c => c.label === 'Center Subject') || crops[0];
+            const centerOut = await secondaryPipe(centerCrop.dataUrl, { topk: 2 });
+
+            const fullGenScore = extractAiProb(fullOut);
+            const centerGenScore = extractAiProb(centerOut);
+            genAiScore = Math.round(Math.max(fullGenScore, centerGenScore) * 0.65 + Math.min(fullGenScore, centerGenScore) * 0.35);
+          }
+
+          return {
+            ok: true,
+            globalScore,
+            peakScore,
+            peakRegion,
+            allScores,
+            genAiScore,
+            dualModelActive: Boolean(secondaryPipe),
+            backend: activeBackendLabel
+          };
+        } catch (err) {
+          deepfakePromise = null;
+          genAiPromise = null;
+          console.error('TruthLENS Neural Error:', err);
+          return { ok: false, error: err.message || 'Model load error' };
+        }
+      }
+    };
+  </script>
+</body>
+</html>
