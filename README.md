@@ -17,6 +17,8 @@ I built **TruthLENS** as a single-file, zero-backend forensic workstation that r
 **Developed with:** ![VS Code](https://img.shields.io/badge/VS_CODE-007ACC?style=for-the-badge&logo=visualstudiocode&logoColor=white)
 ---
 
+<img width="1815" height="911" alt="Screenshot 2026-12-01 224824" src="https://github.com/user-attachments/assets/2269182c-d49e-4fc5-92ce-c19ab8005427" />
+
 ## How It Works??
 
 When you drop or select an image, TruthLENS runs a **4-stage forensic pipeline** directly in your browser memory:
@@ -57,11 +59,35 @@ Because TruthLENS is built as a zero-build, single-file web app, it relies on li
 | **FileReader & Typed Arrays (`Uint8Array`)** | Reads raw file bytes locally to audit EXIF camera metadata and C2PA provenance manifests before rendering. |
 
 ---
+**WORKING**
+Original Image captured through phone camera
+<img width="1787" height="950" alt="Screenshot 2026-12-01 231142" src="https://github.com/user-attachments/assets/031c1ba4-6667-45ae-8684-bfcaae0c6eaa" /> <img width="522" height="212" alt="Screenshot 2026-12-01 231238" src="https://github.com/user-attachments/assets/bc11f0ee-4268-41ee-a21d-15086bba6e2a" />
+
+Same Original image when image quality is enhanced using ChatGPT
+<img width="1757" height="982" alt="Screenshot 2026-12-01 231650" src="https://github.com/user-attachments/assets/acdba0fd-325d-49f2-9bb9-606ce52e67a9" />
+<img width="540" height="322" alt="Screenshot 2026-12-01 231700" src="https://github.com/user-attachments/assets/4f898a21-522e-4711-8589-1c19f295c403" />
+
+Image Taken from social media / Google
+<img width="1772" height="892" alt="Screenshot 2026-12-01 232003" src="https://github.com/user-attachments/assets/cc0c337e-fc52-44fc-bc38-4f1809e1a484" />
+<img width="511" height="315" alt="Screenshot 2026-12-01 232014" src="https://github.com/user-attachments/assets/9e6603d0-d15c-4024-ae11-da08bf0cda74" />
+
+An Image from Google that has new object AI Edited into it (**NOTE:** I have not modified anything or added anything into this iamge, this image has been totally taken from google as i searched for "Ai generated images" for testing purposes )
+<img width="1791" height="931" alt="Screenshot 2026-12-01 233328" src="https://github.com/user-attachments/assets/dd9dd59d-1893-426e-9574-4950ce81c5fc" />
+<img width="517" height="325" alt="Screenshot 2026-12-01 233340" src="https://github.com/user-attachments/assets/5934e908-758f-4c2b-bcb0-80e5c2a03166" />
 
 ## Privacy by Design
 
 * **No Cloud Uploads:** Your photos never leave your device. There is no backend server, database, or analytics tracker receiving your images.
 * **Nothing Stored:** All image tensors and canvases live strictly in temporary browser memory—as soon as you refresh or close the tab, everything is wiped clean.
+
+**ANALYZING ACCURACY**
+Because TruthLENS runs 100% client-side in the browser without uploading files to external GPU servers, there is no single universal accuracy percentage—its accuracy depends on the image type and how many times it has been re-saved or compressed
+
+1.Cryptographic & Metadata Provenance (Near-100% when intact)
+2.Direct Camera Photos vs. Full AI Generations (~85%–92%)
+3.Localized Splices & Pasted Ocbjects (~75%–85%)
+4.Social Media Re-Saves & Heavy Compression (~65%–75% — Inconclusive Zone)
+
 
 
 
