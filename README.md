@@ -2,7 +2,7 @@
 **TruthLens is an Advanced Image Analyzing Web app that helps you to find the originality of an image, Find whether the image is real, AI enhanced or morphed, Took from external sources like google or social media**
 **100% browser-local visual forensics and AI-detection workstation powered by WebGPU/ONNX Vision Transformers, 2D FFT spectral analysis, ELA compression mapping, and C2PA provenance auditing. Zero server uploads.**
 ## Available and Live on :
-[![Netlify Status](https://img.shields.io/badge/LIVE_DEMO-NETLIFY-00C7B7?style=for-the-badge&logo=netlify&logoColor=white)](https://truthlensimageanalyzer.netlify.app)
+[![Netlify Status](https://img.shields.io/badge/Available-and-Live-On-NETLIFY-00C7B7?style=for-the-badge&logo=netlify&logoColor=white)](https://truthlensimageanalyzer.netlify.app)
 
 ## Why I Built TruthLENS
 
