@@ -58,6 +58,11 @@ Because TruthLENS is built as a zero-build, single-file web app, it relies on li
 | **WebGPU & WebGL2 Hardware Probe** | Inspects `navigator.gpu` and `WEBGL_debug_renderer_info` to detect your GPU tier and automatically choose between Dual-ViT WebGPU, Single-ViT WebGPU, or WASM mode. |
 | **FileReader & Typed Arrays (`Uint8Array`)** | Reads raw file bytes locally to audit EXIF camera metadata and C2PA provenance manifests before rendering. |
 
+**NOTE !**
+* To Enable GPU accelerated 9-zone testing for faster results and accuracy , you have to add your preferred browser into Windows Graphics settings and assign your Dedicated GPU if present or else the web app uses the iGPU by default
+  
+  <img width="1351" height="270" alt="Screenshot 2026-12-02 003250" src="https://github.com/user-attachments/assets/5e882312-66e9-4e42-acaa-747b6e81425e" />
+
 ---
 ## WORKING
 Original Image captured through phone camera
