@@ -13,8 +13,8 @@ I built **TruthLENS** as a single-file, zero-backend forensic workstation that r
 ![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
 
-![Built with Google Gemini](https://img.shields.io/badge/BUILT_WITH-GOOGLE_GEMINI-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white)
-![Developed in VS Code](https://img.shields.io/badge/DEVELOPED_IN-VS_CODE-007ACC?style=for-the-badge&logo=visualstudiocode&logoColor=white)
+**Built with : ** ![Google Gemini](https://img.shields.io/badge/GOOGLE_GEMINI-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white)
+**Developed with: ** ![VS Code](https://img.shields.io/badge/VS_CODE-007ACC?style=for-the-badge&logo=visualstudiocode&logoColor=white)
 ---
 
 ## How It Works??
